@@ -1,0 +1,27 @@
+# Render Blueprint: Hannah runs as a Docker web service.
+# The bot also starts a small HTTP server on $PORT (see start_health_server in bot.py),
+# which Render uses for its health check.
+services:
+  - type: web
+    name: hannah-bot
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Optional backup keys: add GROQ_API_KEY2, GROQ_API_KEY3, ... in the Render dashboard.
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: MAX_HISTORY
+        value: "5"
+      - key: STORE_PATH
+        value: /app/data/conversations.json
+    disk:
+      name: hannah-data
+      mountPath: /app/data
+      sizeGB: 1
